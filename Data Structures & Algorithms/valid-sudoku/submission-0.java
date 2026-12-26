@@ -1,72 +1,89 @@
 class Solution {
     public boolean isValidSudoku(char[][] board) {
-        Map<Integer, Set<Integer>> rowMap = new HashMap<>();
-        Map<Integer, Set<Integer>> colsMap = new HashMap<>();
 
-        for (int i = 0; i < board.length; i++) {
+        if (board == null || board.length == 0) { return false; }
 
-            Set<Integer> rowSet = rowMap.get(i);
+        Map<Integer, Set<Character>> rowMap = new HashMap<>();
+        Map<Integer, Set<Character>> colMap = new HashMap<>();
+        Map<Integer, Set<Character>> squareMap = new HashMap<>();
 
-            if (rowSet == null) {
-                rowSet = new HashSet<>();
-            }
-
-            for (int j = 0; j < board[i].length; j++) {
-                Set<Integer> colSet = colsMap.get(j);
-
-                if (colSet == null) {
-                    colSet = new HashSet<>();
-                }
-
-                if (board[i][j] == '.') {
-                    continue;
-                }
-
-                int current = board[i][j] - '0';
-
-                if (rowSet.contains(current) || colSet.contains(current)) {
+        for (int row = 0; row < 9; row++) {
+            for (int col = 0; col < 9; col++) {
+                if (board[row] == null || board[row].length == 0) {
                     return false;
                 }
+                
+                char currentChar = board[row][col];
+                
+                if (Character.isDigit(currentChar)) {
+                    int squareNumber = getSquareThatItBelongsTo(row, col);
 
-                if (!rowSet.contains(current)) {
-                    rowSet.add(current);
-                    rowMap.put(i, rowSet);
-                }
+                    if (!checkForDuplicates(rowMap, row, currentChar)) {
+                        return false;
+                    } 
+                    
+                    if (!checkForDuplicates(colMap, col, currentChar)) {
+                        return false;
+                    }
+                    
+                    if (!checkForDuplicates(squareMap, squareNumber, currentChar)) {
+                        return false;
+                    } 
+                } 
 
-                if (!colSet.contains(current)) {
-                    colSet.add(current);
-                    colsMap.put(j, colSet);
-                }
             }
-
         }
 
-        return check(0, 0, board) && check(3, 0, board) && check(6, 0, board)
-                && check(0, 3, board) && check(3, 3, board) && check(6, 3, board)
-                && check(0, 6, board) && check(3, 6, board) && check(6, 6, board);
+        return true; 
 
     }
 
-    public boolean check(int row, int col, char[][] board) {
-        Set<Integer> set = new HashSet<>();
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 3; j++) {
-
-                if (board[row + i][col + j] == '.') {
-                    continue;
-                }
-
-                int current = board[row + i][col + j] - '0';
-
-                if (set.contains(current)) {
-                    return false;
-                } else {
-                    set.add(current);
-                }
-
+    private boolean checkForDuplicates(Map<Integer, Set<Character>> map, int key, char currentChar) {
+        if (map.containsKey(key)) {
+            if (map.get(key).contains(currentChar)) {
+                return false;
+            } else {
+                map.get(key).add(currentChar);
             }
+        } else {
+            Set<Character> nums = new HashSet<>();
+            nums.add(currentChar);
+            map.put(key, nums);
         }
 
         return true;
+    }
+
+    private int getSquareThatItBelongsTo(int row, int col) {
+
+        if (row >= 0 && row <= 2) {
+            if (col >= 6) {
+                return 3;
+            } else if (col >= 3) {
+                return 2;
+            } else {
+                return 1;
+            }
+        }
+
+        if (row >= 3 && row <= 5) {
+            if (col >= 6) {
+                return 6;
+            } else if (col >= 3) {
+                return 5;
+            } else {
+                return 4;
+            }
+        }
+
+        if (row >= 6 && row <= 8) {
+            if (col >= 6) {
+                return 9;
+            } else if (col >= 3) {
+                return 8;
+            }
+        }
+
+        return 7;
     }
 }
